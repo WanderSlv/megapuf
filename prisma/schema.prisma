@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Modelos iniciais para o MVP da Mega Puf
+
+model Product {
+  id          Int             @id @default(autoincrement())
+  name        String
+  slug        String          @unique
+  description String?
+  price       Decimal?        @db.Decimal(10,2)
+  priceLabel  String?         // ex: "sob consulta"
+  category    String?
+  material    String?
+  size        String?
+  color       String?
+  createdAt   DateTime        @default(now())
+  images      ProductImage[]
+  reviews     Review[]
+}
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  product   Product @relation(fields: [productId], references: [id])
+  productId Int
+  url       String
+  alt       String?
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  product   Product? @relation(fields: [productId], references: [id])
+  productId Int?
+  name      String
+  rating    Int
+  comment   String?
+  photoUrl  String?
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+// Modelo opcional para administração futura
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  role      String?  @default("editor")
+  password  String?  // apenas se for armazenar credencial (hash)
+  createdAt DateTime @default(now())
+}
